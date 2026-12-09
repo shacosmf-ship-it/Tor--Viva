@@ -1,12 +1,11 @@
 # Torá Viva — app Android
 
-Bíblia judaico-messiânica: parashá semanal, Tanakh e Brit Chadashá, Pirkei Avot e Talmud, festas bíblicas e intérprete de sonhos com IA.
+Bíblia judaico-messiânica offline: parashá semanal, Bíblia em hebraico e português, biblioteca judaica, porção diária, temas bíblicos e calendário.
 
 ## Pastas
 
 - `www/` — o app (HTML, dados e lógica). Todo conteúdo novo entra aqui.
 - `android/` — projeto Android (Capacitor).
-- `worker/` — servidor da IA dos sonhos (Cloudflare Worker).
 - `.github/workflows/android.yml` — gera o APK sozinho no GitHub.
 
 ## 1. Gerar o APK no GitHub
@@ -16,14 +15,10 @@ Bíblia judaico-messiânica: parashá semanal, Tanakh e Brit Chadashá, Pirkei A
 3. Quando ficar verde, abra a execução e baixe `tora-viva-apk` em **Artifacts**. Dentro do zip está o `app-debug.apk`.
 4. No celular, abra o APK e permita instalar de fontes desconhecidas.
 
-## 2. Ligar a IA dos sonhos
+## O que o app tem
 
-1. Crie uma chave em console.anthropic.com (o uso é cobrado, centavos por sonho).
-2. Crie uma conta grátis em cloudflare.com → Workers → Create Worker, cole o conteúdo de `worker/worker.js` e publique.
-3. Em Settings → Variables, adicione o segredo `ANTHROPIC_API_KEY` com a sua chave.
-4. Copie o endereço do Worker (termina em `.workers.dev`) e cole no app, na aba **Festas → Configurar IA dos sonhos**, ou na constante `DEFAULT_AI_URL` no início de `www/app.js` para já vir configurado.
-
-Sem servidor, o app usa o dicionário offline de símbolos.
+- Parashá da semana, Bíblia (Tanakh hebraico + português e Brit Chadashá), Biblioteca offline (Mishná, Talmud Bavli, Midrash Rabá, Mishné Torá, Shulchan Aruch, Sidur), Estudo (porção do dia e temas/personagens) e Calendário bíblico e judaico.
+- Traduções feitas para o app ficam em `tools/trad/` e são incorporadas por `tools/build_lib.py`.
 
 ## Próximos passos
 
