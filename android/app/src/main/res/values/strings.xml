@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Torá Viva</string>
+    <string name="title_activity_main">Torá Viva</string>
+    <string name="package_name">com.joelmalemoss.toraviva</string>
+    <string name="custom_url_scheme">com.joelmalemoss.toraviva</string>
+</resources>

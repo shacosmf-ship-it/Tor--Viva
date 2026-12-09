@@ -1,0 +1,6 @@
+{
+  "appId": "com.joelmalemoss.toraviva",
+  "appName": "Torá Viva",
+  "webDir": "www",
+  "android": { "backgroundColor": "#123a68" }
+}

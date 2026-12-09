@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Torá Viva</title>
+<meta name="claude:search" content="Aplicativo de Bíblia judaico-messiânica em português: parashá semanal com leituras da Torá, Haftará e Brit Chadashá, índice do Tanakh e do Novo Testamento, citações do Pirkei Avot e do Talmud, calendário das festas bíblicas e um intérprete de sonhos com símbolos da tradição judaica e da cabalá. Visual azul-tekhelet com rolo da Torá ilustrado e navegação por abas na parte de baixo, como um app de celular.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE reverente, calmo, de estudo · IDEA um rolo da Torá aberto na porção da semana
+   PICTURE o rolo com as hastes (etz chaim) e o nome hebraico da parashá
+   COLOUR tekhelet (azul dos tsitsit) dominante, branco de pergaminho limpo, romã como acento
+   TYPE Frank Ruhl Libre (letra de impressão hebraica) + Assistant · LAYOUT app de celular, abas embaixo */
+:root{color-scheme:light dark;--bg:light-dark(#f7f9fc,#08131f);--card:light-dark(#fff,#0f2133);--ink:light-dark(#0d1b2a,#e8eef6);--mut:light-dark(#566577,#9fb0c3);--blue:light-dark(#1b4f8c,#7fb2ef);--deep:light-dark(#123a68,#0c2a4a);--rom:light-dark(#b0243c,#ff7a8f);--line:light-dark(#dfe6ef,#1f3550);--parch:light-dark(#fffdf8,#f4efe2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3,.he{font-family:"Frank Ruhl Libre",Georgia,serif;line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,6vw,36px)}h3{font-size:20px}
+a{color:var(--blue)}
+.wrap{max-width:860px;margin:0 auto;padding:18px max(4vw,16px) 8px;padding-top:calc(18px + env(safe-area-inset-top))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.mut{color:var(--mut);font-size:14px}
+.btn{font:600 16px Assistant,sans-serif;min-height:44px;padding:10px 16px;border-radius:12px;border:0;background:var(--blue);color:#fff;cursor:pointer}
+:root .btn{color:light-dark(#fff,#08131f)}
+.btn.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
+.btn:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--rom);outline-offset:2px}
+input,textarea,select{font:16px Assistant,sans-serif;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.view{display:none}.view.on{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Assistant,sans-serif;cursor:pointer}
+.chip.on{background:var(--blue);color:light-dark(#fff,#08131f);border-color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--deep);color:#eef4fb;padding:calc(20px + env(safe-area-inset-top)) max(4vw,16px) 22px}
+.hero .in{max-width:860px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font:900 22px "Frank Ruhl Libre",serif}
+.hd{font-size:14px;opacity:.85;text-align:right}
+.scroll{position:relative;margin:18px 0 6px;height:min(46vw,250px);min-height:170px}
+.scroll svg{position:absolute;inset:0;width:100%;height:100%}
+.ph{display:grid;gap:4px;margin-top:8px}
+.ph .t{font:700 clamp(30px,7vw,46px)/1.05 "Frank Ruhl Libre",serif}
+.ph .m{opacity:.85}
+.ban{margin-top:12px;background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:15px}
+</style>
+<header class="hero" id="hero">
+ <div class="in">
+  <div class="top"><div class="brand">Torá Viva</div><div class="hd" id="hdate">…</div></div>
+  <div class="scroll" aria-hidden="true">
+   <svg viewBox="0 0 600 250" preserveAspectRatio="xMidYMid meet">
+    <defs>
+     <linearGradient id="pa" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#efe6d0"/></linearGradient>
+     <linearGradient id="wd" x1="0" x2="1"><stop offset="0" stop-color="#5a3420"/><stop offset=".5" stop-color="#9a6238"/><stop offset="1" stop-color="#4a2a18"/></linearGradient>
+     <g id="rod"><rect x="-7" y="6" width="14" height="238" rx="6" fill="url(#wd)"/><ellipse cy="10" rx="20" ry="7" fill="#c9a04a"/><ellipse cy="240" rx="20" ry="7" fill="#c9a04a"/><rect x="-24" y="18" width="48" height="214" rx="22" fill="url(#pa)" stroke="#d8ccb0"/></g>
+    </defs>
+    <ellipse cx="300" cy="240" rx="270" ry="10" fill="#000" opacity=".25"/>
+    <rect x="96" y="26" width="408" height="198" fill="url(#pa)"/>
+    <g stroke="#cdbf9f" stroke-width="1">
+     <line x1="120" y1="190" x2="480" y2="190"/><line x1="120" y1="204" x2="480" y2="204"/>
+     <line x1="120" y1="58" x2="480" y2="58"/>
+    </g>
+    <text id="svgHe" x="300" y="150" text-anchor="middle" font-family="Frank Ruhl Libre,serif" font-weight="900" font-size="78" fill="#1b2a3a">פרשה</text>
+    <text id="svgSub" x="300" y="50" text-anchor="middle" font-family="Assistant,sans-serif" font-weight="700" font-size="16" fill="#8a6a3a">PARASHÁ DA SEMANA</text>
+    <use href="#rod" x="96"/><use href="#rod" x="504"/>
+   </svg>
+  </div>
+  <div class="ph"><div class="t" id="pName">Carregando…</div><div class="m" id="pMeta"></div></div>
+  <div class="ban" id="feast" hidden></div>
+ </div>
+</header>
+
+<main class="wrap">
+
+<!-- PARASHÁ -->
+<style>
+.reads{display:grid;gap:10px}
+.rd{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:baseline;border-top:1px solid var(--line);padding-top:10px}
+.rd:first-child{border:0;padding:0}
+.rd b{font-size:13px;color:var(--rom);letter-spacing:.02em}
+.rd a{font-weight:600;text-decoration:none}
+.rd small{display:block;color:var(--mut)}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.aliyot{margin:0;padding-left:20px}
+.plist{display:grid;gap:14px}
+.book h3{margin-bottom:8px}
+@media(max-width:600px){.rd{grid-template-columns:1fr;gap:2px}}
+</style>
+<section class="view on" id="v-parasha">
+ <div class="card">
+  <h2 id="pTitle">Parashá</h2>
+  <p id="pSum"></p>
+  <div class="reads" id="pReads"></div>
+  <details><summary>As 7 aliyot (divisões da leitura)</summary><ol class="aliyot" id="pAli"></ol></details>
+ </div>
+ <div class="card">
+  <h3>Todas as parashiot</h3>
+  <p class="mut">Toque numa porção para ver as leituras.</p>
+  <div class="plist" id="plist"></div>
+ </div>
+</section>
+
+<!-- BÍBLIA -->
+<style>
+.chap{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin-top:12px}
+.chap a{display:grid;place-items:center;min-height:44px;border-radius:10px;border:1px solid var(--line);text-decoration:none;font-weight:700;color:var(--ink);background:var(--bg)}
+.bk .he{font-size:15px;color:var(--mut);font-family:Assistant,sans-serif}
+</style>
+<section class="view" id="v-biblia">
+ <div class="card">
+  <h2>Bíblia</h2>
+  <p class="mut">Organizada na ordem judaica: Torá, Neviim e Ketuvim, seguida da Brit Chadashá. Os capítulos abrem a tradução Almeida em português; o texto hebraico abre na Sefaria.</p>
+  <input id="bq" placeholder="Buscar livro (ex.: Salmos, Bereshit, João)" aria-label="Buscar livro">
+ </div>
+ <div id="bgroups"></div>
+ <div class="card" id="bsel" hidden>
+  <h3 id="bselT"></h3><div class="mut" id="bselH"></div>
+  <p><a id="bselS" href="#">Texto hebraico e inglês na Sefaria</a></p>
+  <div class="chap" id="bchap"></div>
+ </div>
+</section>
+
+<!-- SONHOS -->
+<style>
+.dream textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sym{border-left:4px solid var(--blue);padding:4px 0 4px 12px;margin:14px 0}
+.sym h4{margin:0 0 4px;font:700 18px "Frank Ruhl Libre",serif}
+.src{font-size:13px;color:var(--rom);font-weight:700}
+.aiout p{margin:.5em 0}
+.warn{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<section class="view dream" id="v-sonhos">
+ <div class="card">
+  <h2>Intérprete de sonhos</h2>
+  <p class="mut">Descreva o sonho. O app procura os símbolos no Talmud (Berakhot 55a–57b), no Tanakh, na Brit Chadashá e na tradição da cabalá, e relaciona tudo numa reflexão.</p>
+  <textarea id="dq" placeholder="Ex.: no meu sonho apareceu um gato e um esgoto"></textarea>
+  <div class="row"><button class="btn" id="dgo">Interpretar</button><button class="btn ghost" id="dex">Exemplo</button></div>
+ </div>
+ <div class="card" id="dres" hidden></div>
+ <div class="card">
+  <h3>O que os sábios disseram sobre sonhos</h3>
+  <div id="dsages"></div>
+ </div>
+</section>
+
+<!-- SABEDORIA -->
+<style>
+.qday{font:600 clamp(20px,5vw,26px)/1.35 "Frank Ruhl Libre",serif;margin:8px 0}
+.qlist .q{border-top:1px solid var(--line);padding:12px 0}
+.qlist .q p{margin:0 0 4px}
+</style>
+<section class="view" id="v-sabedoria">
+ <div class="card">
+  <div class="src">Citação do dia</div>
+  <p class="qday" id="qd"></p><div class="mut" id="qds"></div>
+  <div class="row"><button class="btn ghost" id="qnext">Outra citação</button><button class="btn ghost" id="qcopy">Copiar</button></div>
+ </div>
+ <div class="card">
+  <h3>Pirkei Avot e Talmud</h3>
+  <div class="chips" id="qf" style="margin:10px 0"></div>
+  <div class="qlist" id="ql"></div>
+  <p class="mut">Traduções livres feitas para este app.</p>
+ </div>
+</section>
+
+<!-- CALENDÁRIO + GLOSSÁRIO -->
+<style>
+.ev{display:grid;grid-template-columns:96px 1fr;gap:12px;border-top:1px solid var(--line);padding:12px 0}
+.ev:first-child{border:0}
+.ev .d{font:700 15px Assistant;color:var(--rom);white-space:nowrap}
+.ev .n{font-weight:700}
+dl.gl dt{font:700 18px "Frank Ruhl Libre",serif;margin-top:12px}
+dl.gl dd{margin:2px 0 0}
+</style>
+<section class="view" id="v-festas">
+ <div class="card"><h2>Moedim — festas do Eterno</h2><p class="mut">Próximas datas. As festas começam ao pôr do sol da véspera.</p><div id="evs"></div></div>
+ <div class="card"><h3>Glossário</h3><dl class="gl" id="gl"></dl></div>
+ <div class="card" id="cfg">
+  <h3>Configurar IA dos sonhos</h3>
+  <p class="mut">Cole o endereço do seu servidor (Cloudflare Worker). Sem servidor, o app usa o dicionário offline.</p>
+  <input id="cfgUrl" placeholder="https://torah-viva.seu-nome.workers.dev">
+  <div class="row"><button class="btn ghost" id="cfgSave">Salvar</button><span class="mut" id="cfgMsg"></span></div>
+ </div>
+</section>
+
+</main>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav.tabs button{background:none;border:0;color:var(--mut);font:600 12px Assistant,sans-serif;min-height:62px;display:grid;place-items:center;gap:2px;cursor:pointer}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{color:var(--blue)}
+</style>
+<nav class="tabs" id="tabs">
+ <button data-v="parasha" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="4" height="16" rx="2"/><rect x="17" y="4" width="4" height="16" rx="2"/><path d="M7 6h10M7 18h10"/></svg>Parashá</button>
+ <button data-v="biblia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3"/><path d="M20 4v14h-6"/></svg>Bíblia</button>
+ <button data-v="sonhos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Sonhos</button>
+ <button data-v="sabedoria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19l1-5.8L3.5 9.2l5.9-.9z"/></svg>Sabedoria</button>
+ <button data-v="festas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Festas</button>
+</nav>
+
+<script src="hc.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
