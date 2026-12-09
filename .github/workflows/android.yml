@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -37,3 +40,15 @@ jobs:
         with:
           name: tora-viva-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Renomear APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk ToraViva.apk
+
+      - name: Publicar para download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Torá Viva 1.0.${{ github.run_number }}
+          body: Baixe o arquivo ToraViva.apk abaixo e abra no celular Android para instalar.
+          files: ToraViva.apk
+          make_latest: true
