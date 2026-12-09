@@ -16,21 +16,24 @@ function show(v){
 }
 $("#tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.v); });
 
-// ---------- livros ----------
-const BYSEF = {}, ALLB = [];
-DATA.BOOKS.forEach(([g, list]) => list.forEach(b => { ALLB.push({g, pt:b[0], ab:b[1], sef:b[2], he:b[3], ch:b[4]}); if (b[2]) BYSEF[b[2]] = ALLB[ALLB.length-1]; }));
-const ptLink = (ab, ch) => `https://www.bibliaonline.com.br/acf/${ab}/${ch}`;
-const sefLink = (sef, b, e) => `https://www.sefaria.org/${sef.replace(/ /g,"_")}.${b.replace(":",".")}${e ? "-" + e.replace(":",".") : ""}?lang=bi`;
+// ---------- referências (abrem na Biblioteca, offline) ----------
+const PTN = {"Genesis":"Gênesis","Exodus":"Êxodo","Leviticus":"Levítico","Numbers":"Números","Deuteronomy":"Deuteronômio","Joshua":"Josué","Judges":"Juízes","I Samuel":"1 Samuel","II Samuel":"2 Samuel","I Kings":"1 Reis","II Kings":"2 Reis","Isaiah":"Isaías","Jeremiah":"Jeremias","Ezekiel":"Ezequiel","Hosea":"Oseias","Joel":"Joel","Amos":"Amós","Obadiah":"Obadias","Jonah":"Jonas","Micah":"Miqueias","Nahum":"Naum","Habakkuk":"Habacuque","Zephaniah":"Sofonias","Haggai":"Ageu","Zechariah":"Zacarias","Malachi":"Malaquias"};
 function refHTML(p){ // p = {k,b,e}
-  const bk = BYSEF[p.k]; const name = bk ? bk.pt : p.k;
+  const name = PTN[p.k] || p.k;
   const lab = `${name} ${p.b}${p.e ? "–" + p.e : ""}`;
-  if (!bk) return esc(lab);
-  return `<a href="${ptLink(bk.ab, p.b.split(":")[0])}">${esc(lab)}</a><small><a href="${sefLink(bk.sef, p.b, p.e)}">hebraico na Sefaria</a></small>`;
+  const [c, v] = p.b.split(":");
+  return `<a href="#" data-open-en="${esc(p.k)}" data-ch="${esc(c)}" data-vs="${esc(v)}">${esc(lab)}</a>`;
 }
 function ntHTML(ref){
-  const m = /^(.+?) (\d+):/.exec(ref || ""); const bk = m && ALLB.find(x => x.pt === m[1]);
-  return bk ? `<a href="${ptLink(bk.ab, m[2])}">${esc(ref)}</a><small>sugestão de leitura messiânica</small>` : esc(ref || "");
+  const m = /^(.+?) (\d+):(\d+)/.exec(ref || "");
+  return m ? `<a href="#" data-open-pt="${esc(m[1])}" data-ch="${m[2]}" data-vs="${m[3]}">${esc(ref)}</a><small>sugestão de leitura messiânica</small>` : esc(ref || "");
 }
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-open-en],[data-open-pt]"); if (!a) return;
+  e.preventDefault();
+  window.TVLIB && window.TVLIB.openRef({en: a.dataset.openEn, pt: a.dataset.openPt, ch: a.dataset.ch, vs: a.dataset.vs});
+});
+window.TVshow = v => show(v);
 
 // ---------- datas ----------
 const today = new Date(); today.setHours(12,0,0,0);
@@ -95,28 +98,6 @@ if (HCok) {
 } else {
   $("#pName").textContent = "Calendário indisponível";
 }
-
-// ---------- bíblia ----------
-function renderBooks(q){
-  const nq = norm(q || "");
-  $("#bgroups").innerHTML = DATA.BOOKS.map(([g]) => {
-    const list = ALLB.filter(b => b.g === g && (!nq || norm(b.pt + " " + b.he + " " + b.sef).includes(nq)));
-    if (!list.length) return "";
-    return `<div class="card"><h3>${esc(g)}</h3><div class="chips" style="margin-top:10px">${list.map(b => `<button class="chip bk" data-b="${esc(b.pt)}">${esc(b.pt)}${b.he ? ` <span class="he">${esc(b.he)}</span>` : ""}</button>`).join("")}</div></div>`;
-  }).join("") || `<div class="card mut">Nenhum livro encontrado.</div>`;
-}
-renderBooks("");
-$("#bq").addEventListener("input", e => renderBooks(e.target.value));
-$("#bgroups").addEventListener("click", e => {
-  const b = e.target.closest("[data-b]"); if (!b) return;
-  const bk = ALLB.find(x => x.pt === b.dataset.b);
-  $("#bsel").hidden = false;
-  $("#bselT").textContent = bk.pt; $("#bselH").textContent = bk.he ? "Em hebraico: " + bk.he : "";
-  $("#bselS").hidden = !bk.sef; if (bk.sef) $("#bselS").href = sefLink(bk.sef, "1", "");
-  $("#bselS").parentElement.hidden = !bk.sef;
-  $("#bchap").innerHTML = Array.from({length: bk.ch}, (_, i) => `<a href="${ptLink(bk.ab, i+1)}">${i+1}</a>`).join("");
-  $("#bsel").scrollIntoView({behavior:"smooth"});
-});
 
 // ---------- sabedoria ----------
 const dayIdx = Math.floor(today / 864e5) % DATA.Q.length;
