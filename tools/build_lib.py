@@ -60,6 +60,17 @@ LIC = {"Tanach with Ta'amei Hamikra":"Domínio público","Wikisource Talmud Bavl
 
 bl = json.load(open("/home/claude/bl.json"))
 BL = {b["book"]: [[v["text"] for v in c["verses"]] for c in b["chapters"]] for b in bl["books"]}
+WEB = {b["book"]: [[v["text"] for v in c["verses"]] for c in b["chapters"]] for b in json.load(open("/home/claude/en/web.json"))["books"]}
+EN_DIR = "/home/claude/en/raw"
+EN_OK = {"Open Mishnah","Sefaria Community Translation","Mishnah Yomit by Dr. Joshua Kulp","Mishna Yomit","Mishnah Yomit, Joshua Kulp","Eighteen Treatises from the Mishna","Eighteen Treatises from the Mishnah","Wikisource Mishna","The Mishna with Obadiah Bartenura by Rabbi Shraga Silverstein","Rodkinson"}
+def english(g, base, labels):
+    if g != "mishna": return None, None
+    f = os.path.join(EN_DIR, base)
+    if not os.path.exists(f): return None, None
+    d = json.load(open(f)); vs = [v[0].strip() for v in d.get("versions", [])]
+    if not all(any(v.startswith(o) for o in EN_OK) for v in vs): return None, None
+    m = dict(sections(d["text"], g))
+    return [m.get(l, []) for l in labels], "; ".join(sorted(set(vs)))
 TRAD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trad")
 def trad(t):
     f = os.path.join(TRAD_DIR, t + ".json")
@@ -113,6 +124,11 @@ for f in sorted(glob.glob("/home/claude/lib/raw/*.json")):
     if tr: pt = tr["chapters"]; e["ptsrc"] = tr["credit"]
     labels = [s[0] for s in secs]; he = [s[1] for s in secs]
     data = {"id": e["id"], "t": e["t"], "he": e["he"], "lab": labels, "h": he}
+    if g == "tanakh":
+        data["e"] = WEB[TANAKH_PT[t][1]]; e["en_ok"] = True; e["ensrc"] = "World English Bible (domínio público)"
+    else:
+        en, ensrc = english(g, base, labels)
+        if en and any(en): data["e"] = en; e["en_ok"] = True; e["ensrc"] = ensrc + " (Sefaria; licenças livres)"
     if pt:
         if g == "tanakh":
             # alinha por capítulo; o rótulo do hebraico é o número do capítulo
@@ -129,7 +145,8 @@ for osis, name in NT_PT.items():
     ch = BL[osis]
     e = {"id": nid(), "col": "Brit Chadashá", "sub": "", "t": name, "en": osis, "he": "", "pt": True, "ptonly": True,
          "src": "Bíblia Livre (BLIVRE)", "lic": "CC BY 4.0 BR", "ptsrc": "Bíblia Livre (BLIVRE) — CC BY 4.0 BR"}
-    write(e, {"id": e["id"], "t": name, "he": "", "lab": [str(i + 1) for i in range(len(ch))], "h": None, "p": ch})
+    e["en_ok"] = True; e["ensrc"] = "World English Bible (domínio público)"
+    write(e, {"id": e["id"], "t": name, "he": "", "lab": [str(i + 1) for i in range(len(ch))], "h": None, "p": ch, "e": WEB[osis]})
     total_pt += 1
 
 COLS = ["Tanakh", "Brit Chadashá", "Mishná", "Talmud Bavli", "Midrash Rabá", "Mishné Torá (Rambam)", "Shulchan Aruch", "Sidur"]

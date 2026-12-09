@@ -200,6 +200,14 @@ mark{background:light-dark(#ffe58a,#6b5a12);color:inherit;border-radius:3px}
 .months td,.months th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
 dl.gl dt{font:700 18px "Frank Ruhl Libre",serif;margin-top:12px}
 dl.gl dd{margin:2px 0 0}
+#dmodal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+#dmodal[hidden]{display:none}
+#dmodal .mbk{position:absolute;inset:0;background:rgba(5,15,28,.55)}
+#dmodal .mbox{position:relative;background:var(--card);color:var(--ink);width:min(720px,100%);max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+@media(min-width:760px){#dmodal{align-items:center}#dmodal .mbox{border-radius:20px}}
+#dmodal .mx{position:sticky;top:0;float:right;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:24px;cursor:pointer}
+.hev{border-left:3px solid var(--rom);padding-left:10px;margin:10px 0}
+.hev p{margin:2px 0}
 @media(max-width:420px){.dc{min-height:56px}.dc .g{font-size:14px}.dc .dot{display:none}}
 </style>
 <section class="view" id="v-cal">
@@ -215,11 +223,32 @@ dl.gl dd{margin:2px 0 0}
  <div class="card"><h3>Glossário</h3><dl class="gl" id="gl"></dl></div>
 </section>
 
+<!-- INGLÊS -->
+<style>
+.trd summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:14px;min-height:36px;display:flex;align-items:center}
+.trd > div{margin-top:4px;padding:8px 10px;background:var(--bg);border-radius:8px}
+.prac textarea{min-height:90px;resize:vertical}
+.enbig{font:600 clamp(19px,5vw,23px)/1.45 "Frank Ruhl Libre",serif;margin:8px 0}
+</style>
+<section class="view" id="v-ingles">
+ <div class="card prac">
+  <h2>Inglês com a Bíblia</h2>
+  <p class="mut">Pratique leitura e interpretação em inglês com a Bíblia (World English Bible, inglês moderno) e a Mishná. Leia, escreva o que entendeu e depois compare com a tradução.</p>
+  <div class="lbl" style="margin-top:12px">VERSÍCULO PARA PRATICAR</div>
+  <p class="enbig" lang="en" id="pv">…</p>
+  <p class="mut" id="pref"></p>
+  <textarea id="pans" placeholder="Escreva aqui, em português, o que você entendeu"></textarea>
+  <div class="row"><button class="btn" id="pshow">Ver tradução</button><button class="btn ghost" id="pnext">Outro versículo</button></div>
+  <div id="ppt" hidden class="corr"></div>
+ </div>
+ <div class="libroot" data-cols="Tanakh|Brit Chadashá|Mishná" data-practice="1" data-title="Ler em inglês" data-info="Escolha um livro. O texto aparece em inglês e a tradução fica escondida em cada versículo, para você tentar entender primeiro."></div>
+</section>
+
 </main>
 
 <style>
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:9}
-nav.tabs button{background:none;border:0;color:var(--mut);font:600 12px Assistant,sans-serif;min-height:62px;display:grid;place-items:center;gap:2px;cursor:pointer}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav.tabs button{background:none;border:0;color:var(--mut);font:600 11px Assistant,sans-serif;padding:0 2px;min-height:62px;display:grid;place-items:center;gap:2px;cursor:pointer}
 nav.tabs button svg{width:24px;height:24px}
 nav.tabs button.on{color:var(--blue)}
 </style>
@@ -229,6 +258,7 @@ nav.tabs button.on{color:var(--blue)}
  <button data-v="biblia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 2.5 15-3.5 1z"/></svg>Biblioteca</button>
  <button data-v="estudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Estudo</button>
  <button data-v="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
+ <button data-v="ingles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c-1 4-4 7-7 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg>Inglês</button>
 </nav>
 
 <script src="hc.js"></script>
@@ -237,5 +267,6 @@ nav.tabs button.on{color:var(--blue)}
 <script src="lib.js"></script>
 <script src="study.js"></script>
 <script src="cal.js"></script>
+<script src="english.js"></script>
 </body>
 </html>

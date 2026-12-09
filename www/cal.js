@@ -10,6 +10,9 @@ const BIB = {1:"Aviv (Êx 13:4)",2:"Ziv (1Rs 6:1)",7:"Etanim (1Rs 8:2)",8:"Bul (
 const MPT = {"Nisan":"Nissan","Iyyar":"Iyar","Sivan":"Sivan","Tamuz":"Tamuz","Av":"Av","Elul":"Elul","Tishrei":"Tishrei","Cheshvan":"Cheshvan","Kislev":"Kislev","Tevet":"Tevet","Sh'vat":"Shevat","Adar":"Adar","Adar I":"Adar I","Adar II":"Adar II"};
 const today = new Date(); today.setHours(12,0,0,0);
 let vy = today.getFullYear(), vm = today.getMonth(), sel = new Date(today);
+const MINY = 2026, MAXY = 2050;
+if (vy < MINY) { vy = MINY; vm = 0; } if (vy > MAXY) { vy = MAXY; vm = 11; }
+let CD = null; fetch("calday.json").then(r => r.json()).then(j => { CD = j; }).catch(() => {});
 
 function gem(n){
   if (n === 15) return "ט״ו"; if (n === 16) return "ט״ז";
@@ -62,6 +65,8 @@ function draw(){
       <span class="g">${d.getDate()}</span><span class="dot">${esc(lab)}</span><span class="h">${gem(hd.getDate())}</span><span class="hn">${hd.getDate()} ${esc(mname(hd).slice(0,5))}</span></button>`;
   }
   $("#cgrid").innerHTML = h;
+  $("#cprev").disabled = vy === MINY && vm === 0;
+  $("#cnext").disabled = vy === MAXY && vm === 11;
   info(sel);
 }
 
@@ -79,9 +84,72 @@ function info(d){
   </div>`;
 }
 
-$("#cgrid").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (!b) return; const [y, m, dd] = b.dataset.d.split("-").map(Number); sel = new Date(y, m, dd, 12); if (m !== vm) { vm = m; vy = y; draw(); } else info(sel); });
-$("#cprev").onclick = () => { vm--; if (vm < 0) { vm = 11; vy--; } draw(); };
-$("#cnext").onclick = () => { vm++; if (vm > 11) { vm = 0; vy++; } draw(); };
+$("#cgrid").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (!b) return; const [y, m, dd] = b.dataset.d.split("-").map(Number); if (y < MINY || y > MAXY) return; sel = new Date(y, m, dd, 12); if (m !== vm) { vm = m; vy = y; draw(); } else info(sel); openDay(sel); });
+$("#cprev").onclick = () => { if (vy === MINY && vm === 0) return; vm--; if (vm < 0) { vm = 11; vy--; } draw(); };
+$("#cnext").onclick = () => { if (vy === MAXY && vm === 11) return; vm++; if (vm > 11) { vm = 0; vy++; } draw(); };
+
+// ---------- janela do dia ----------
+const modal = document.createElement("div");
+modal.id = "dmodal"; modal.hidden = true;
+modal.innerHTML = `<div class="mbk" data-close></div><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle"><button class="mx" data-close aria-label="Fechar">×</button><div id="mbody"></div></div>`;
+document.body.appendChild(modal);
+modal.addEventListener("click", e => {
+  if (e.target.closest("[data-close]")) closeDay();
+  if (e.target.closest("[data-open-en],[data-open-pt]")) closeDay();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden) closeDay(); });
+function closeDay(){ modal.hidden = true; document.body.style.overflow = ""; }
+
+function eventsFor(hd){
+  if (!CD) return [];
+  let m = hd.getMonth();
+  const leap = HC.HDate.isLeapYear(hd.getFullYear());
+  if (leap && m === 12) return []; // Adar I
+  if (m === 13) m = 12;
+  return CD.eventos.filter(ev => ev[0] === m && ev[1] === hd.getDate());
+}
+const refLink = r => /^[A-Z]/.test(r[0]) && !/^[ÁÉ]/.test(r[0]) && !["Mateus","Marcos","Lucas","João","Atos","Romanos","Gálatas","Efésios","Filipenses","Colossenses","Hebreus","Tiago","Judas","Apocalipse","Filemom","Tito"].includes(r[0]) && !/^\d /.test(r[0])
+  ? `<a href="#" data-open-en="${esc(r[0])}" data-ch="${r[1]}" data-vs="${r[2]}">${esc(r[3])}</a>`
+  : `<a href="#" data-open-pt="${esc(r[0])}" data-ch="${r[1]}" data-vs="${r[2]}">${esc(r[3])}</a>`;
+const judLink = r => `<a href="#" data-open-en="${esc(r[0])}" data-lab="${esc(r[1])}" ${r[2] ? `data-vs="${r[2]}"` : ""}>${esc(r[3])}</a>`;
+
+async function verseOf(v){
+  const L = window.TVLIB; await L.catP; const C = L.getCat(); if (!C) return null;
+  const b = C.books.find(x => (x.en === v[0] && x.col === "Tanakh") || (x.t === v[0] && x.col === "Brit Chadashá"));
+  if (!b) return null; const d = await L.book(b.id);
+  return {b, pt: d.p[v[1]-1][v[2]-1], en: d.e ? d.e[v[1]-1][v[2]-1] : null};
+}
+
+async function openDay(d){
+  const hd = new HC.HDate(d);
+  const n = Math.floor(d / 864e5);
+  const evs = HC.HebrewCalendar.calendar({start: d, end: d, sedrot: true, noModern: true}).map(evName);
+  const hist = eventsFor(hd);
+  modal.hidden = false; document.body.style.overflow = "hidden";
+  const body = $("#mbody");
+  let html = `<div class="lbl">${esc(d.toLocaleDateString("pt-BR", {weekday:"long"}).toUpperCase())}</div>
+    <h2 id="mtitle">${esc(d.toLocaleDateString("pt-BR", {day:"numeric", month:"long", year:"numeric"}))}</h2>
+    <p style="margin:4px 0 0"><bdi class="he" lang="he" style="font-size:20px">${esc(hd.render("he-x-NoNikud"))}</bdi> · ${hd.getDate()} de ${esc(mname(hd))} de ${hd.getFullYear()} · dia ${hd.getDate()} do ${hd.getMonth()}º mês bíblico</p>
+    ${evs.length ? `<p class="mut" style="margin:6px 0 0">${evs.map(esc).join(" · ")}</p>` : ""}`;
+  html += `<div class="dsec"><div class="lbl">NESTE DIA NA HISTÓRIA BÍBLICA</div>${hist.length
+    ? hist.map(ev => `<div class="hev"><p>${esc(ev[2])}</p><p class="mut">${ev[3].map(refLink).join(" · ")}${ev[4] ? " · " + ev[4].map(judLink).join(" · ") : ""}</p></div>`).join("")
+    : `<p class="mut">Nenhum acontecimento bíblico tem data registrada para o dia ${hd.getDate()} de ${esc(mname(hd))}. Muitos fatos da Bíblia não trazem dia exato.</p>`}</div>`;
+  body.innerHTML = html + `<div class="dsec"><p class="mut"><span class="spin"></span>Carregando o versículo…</p></div>`;
+  const pools = CD || {versiculos: [], reflexoes: [""], motivacao: [""], dicas: [""]};
+  let vhtml = "";
+  if (pools.versiculos.length) {
+    const v = pools.versiculos[n % pools.versiculos.length];
+    const t = await verseOf(v);
+    if (t) vhtml = `<div class="dsec"><div class="lbl">VERSÍCULO PARA HOJE</div><p class="qday" style="font-size:20px">“${esc(t.pt)}”</p>
+      ${t.en ? `<p class="mut" lang="en" style="font-style:italic">“${esc(t.en)}”</p>` : ""}
+      <p><a href="#" ${t.b.col === "Tanakh" ? `data-open-en="${esc(t.b.en)}"` : `data-open-pt="${esc(t.b.t)}"`} data-ch="${v[1]}" data-vs="${v[2]}">${esc(t.b.t)} ${v[1]}:${v[2]}</a></p></div>`;
+  }
+  body.innerHTML = html + vhtml +
+    `<div class="dsec"><div class="lbl">REFLEXÃO</div><p>${esc(pools.reflexoes[n % pools.reflexoes.length])}</p></div>
+     <div class="dsec"><div class="lbl">MOTIVAÇÃO</div><p><b>${esc(pools.motivacao[(n * 7) % pools.motivacao.length])}</b></p></div>
+     <div class="dsec"><div class="lbl">DICA PARA O DIA A DIA</div><p>${esc(pools.dicas[(n * 3) % pools.dicas.length])}</p></div>
+     <p class="mut" style="margin-top:12px">Versículo na Bíblia Livre (português) e na World English Bible (inglês). Reflexões, motivação e dicas escritas para o app.</p>`;
+}
 $("#ctoday").onclick = () => { vy = today.getFullYear(); vm = today.getMonth(); sel = new Date(today); draw(); };
 draw();
 
