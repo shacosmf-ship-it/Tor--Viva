@@ -17,7 +17,7 @@ async function book(id){
 const COLINFO = {
   "Tanakh":"A Bíblia hebraica: Torá, Profetas e Escritos. Hebraico com a tradução em português lado a lado.",
   "Brit Chadashá":"A Nova Aliança, em português.",
-  "Mishná":"A lei oral compilada por volta de 200 d.C., em hebraico. O Pirkei Avot está traduzido.",
+  "Mishná":"A lei oral compilada por volta de 200 d.C., em hebraico. Os tratados já traduzidos aparecem marcados “hebraico + português”.",
   "Talmud Bavli":"O Talmud Babilônico: Mishná e Guemará, em hebraico e aramaico.",
   "Midrash Rabá":"Comentários dos sábios sobre a Torá e as Cinco Meguilot, em hebraico.",
   "Mishné Torá (Rambam)":"O código de leis de Maimônides, em hebraico.",

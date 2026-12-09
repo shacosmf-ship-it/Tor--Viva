@@ -60,7 +60,10 @@ LIC = {"Tanach with Ta'amei Hamikra":"Domínio público","Wikisource Talmud Bavl
 
 bl = json.load(open("/home/claude/bl.json"))
 BL = {b["book"]: [[v["text"] for v in c["verses"]] for c in b["chapters"]] for b in bl["books"]}
-AVOT_PT = json.load(open("/home/claude/avot_pt.json")) if os.path.exists("/home/claude/avot_pt.json") else {}
+TRAD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trad")
+def trad(t):
+    f = os.path.join(TRAD_DIR, t + ".json")
+    return json.load(open(f)) if os.path.exists(f) else None
 
 EXCLUDE = ("yerushalmi__", "mistica__Zohar", "mistica__Tanya", "mistica__Sefer Yetzirah")
 catalog = []; total_pt = 0; total_he = 0
@@ -94,9 +97,7 @@ for f in sorted(glob.glob("/home/claude/lib/raw/*.json")):
     elif g == "mishna":
         nm = t.replace("Mishnah ", "")
         e.update(col="Mishná", sub=SEDER_PT.get(cats[1], cats[1]), t=nm)
-        if t == "Pirkei Avot":
-            e["t"] = "Pirkei Avot (Ética dos Pais)"
-            if AVOT_PT: pt = AVOT_PT["chapters"]; e["ptsrc"] = AVOT_PT["credit"]
+        if t == "Pirkei Avot": e["t"] = "Pirkei Avot (Ética dos Pais)"
     elif g == "bavli":
         e.update(col="Talmud Bavli", sub=SEDER_PT.get(cats[2], cats[2]), t=t)
     elif g == "rabba":
@@ -108,6 +109,8 @@ for f in sorted(glob.glob("/home/claude/lib/raw/*.json")):
         e.update(col="Shulchan Aruch", sub="", t=SHUL_PT.get(t, t))
     elif g == "mistica":
         e.update(col="Sidur", sub="", t="Sidur Ashkenaz")
+    tr = trad(t) if g != "tanakh" else None
+    if tr: pt = tr["chapters"]; e["ptsrc"] = tr["credit"]
     labels = [s[0] for s in secs]; he = [s[1] for s in secs]
     data = {"id": e["id"], "t": e["t"], "he": e["he"], "lab": labels, "h": he}
     if pt:
